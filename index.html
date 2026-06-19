@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Iloilo King of Glory Christian Academy</title>
+<meta name="description" content="Iloilo King of Glory Christian Academy — Estancia, Iloilo. Established 1997.">
+<meta name="theme-color" content="#1a3a6b">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IKGCA">
+<style>
+  :root {
+    --gold1: #f5c842;
+    --gold2: #d4a017;
+    --gold3: #8b6914;
+    --navy: #1a3a6b;
+    --navy-dark: #0d1f3c;
+    --deep: #07101f;
+    --white: #f0f4ff;
+    --muted: #8ca0c4;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--deep);
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* ── App iframe ── */
+  #appFrame {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    border: 0;
+    background: var(--deep);
+  }
+
+  /* ── Splash ── */
+  #splash {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 20px;
+    background: radial-gradient(ellipse at 50% 38%, #112350 0%, #07101f 72%);
+    transition: opacity .55s ease, visibility .55s ease;
+  }
+  #splash.hide { opacity: 0; visibility: hidden; }
+
+  /* ── Logo ring stack ── */
+  .logo-wrap {
+    position: relative;
+    width: 200px; height: 200px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-wrap img {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 32px rgba(245,200,66,.35);
+    position: relative; z-index: 2;
+  }
+  .ring {
+    position: absolute; border-radius: 50%;
+    border: 3px solid transparent;
+  }
+  .r1 {
+    width: 200px; height: 200px;
+    border-top-color: var(--gold1); border-right-color: var(--gold1);
+    animation: spin 1.6s linear infinite;
+    filter: drop-shadow(0 0 7px rgba(245,200,66,.65));
+  }
+  .r2 {
+    width: 160px; height: 160px;
+    border-bottom-color: var(--gold2); border-left-color: var(--gold2);
+    animation: spin 2.3s linear infinite reverse;
+    filter: drop-shadow(0 0 5px rgba(212,160,23,.55));
+  }
+  .r3 {
+    width: 122px; height: 122px;
+    border-top-color: var(--gold3); border-left-color: var(--gold3);
+    animation: spin 1.2s linear infinite;
+    filter: drop-shadow(0 0 4px rgba(139,105,20,.5));
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Text ── */
+  .school-name {
+    text-align: center;
+    color: var(--white);
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: .5px;
+    line-height: 1.35;
+    text-shadow: 0 0 20px rgba(100,160,255,.3);
+    max-width: 260px;
+  }
+  .school-name span { color: var(--gold1); }
+  .location {
+    color: var(--muted);
+    font-size: 11.5px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: -10px;
+  }
+
+  /* ── Gold divider ── */
+  .divider {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold2), transparent);
+    border-radius: 2px;
+    margin-top: -6px;
+  }
+
+  .tagline {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-top: -8px;
+  }
+
+  /* ── Retry ── */
+  .retry { display: none; margin-top: 4px; }
+  .retry a {
+    color: var(--gold1);
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<iframe id="appFrame" title="IKGCA App" allow="camera; clipboard-write; clipboard-read"></iframe>
+
+<div id="splash">
+  <div class="logo-wrap">
+    <div class="ring r1"></div>
+    <div class="ring r2"></div>
+    <div class="ring r3"></div>
+    <img src="icon.png" onerror="this.src='icon-fallback.png'" alt="IKGCA Logo">
+  </div>
+
+  <div class="school-name">
+    <span>Iloilo King of Glory</span><br>
+    Christian Academy
+  </div>
+  <div class="divider"></div>
+  <div class="location">Estancia, Iloilo</div>
+  <div class="tagline">Loading&hellip;</div>
+  <div class="retry" id="retry"><a id="retryLink">Taking too long? Tap to retry</a></div>
+</div>
+
+<script>
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbx7AXDpueDiXz5WMe8Q97bX-4ZIWg6gOHSMPXKuRZWsPLQJiAhMoWQu5vCQ0iLShr56kw/exec';
+
+  var frame  = document.getElementById('appFrame');
+  var splash = document.getElementById('splash');
+  var retry  = document.getElementById('retry');
+  var hidden = false;
+
+  function hideSplash() {
+    if (hidden) return;
+    hidden = true;
+    splash.classList.add('hide');
+  }
+
+  frame.addEventListener('load', function () { setTimeout(hideSplash, 400); });
+  setTimeout(function () { if (!hidden) retry.style.display = 'block'; }, 15000);
+
+  document.getElementById('retryLink').addEventListener('click', function () {
+    retry.style.display = 'none';
+    frame.src = APP_URL + (APP_URL.indexOf('?') < 0 ? '?' : '&') + 'r=' + Date.now();
+  });
+
+  frame.src = APP_URL;
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
